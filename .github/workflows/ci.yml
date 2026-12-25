@@ -29,5 +29,10 @@ jobs:
       - name: Run unit & TUI race tests
         run: go test -race -v ./...
 
-      - name: Verify Linux static builds (amd64, amd64_v3, arm64)
-        run: make cross
+      - name: Verify Linux static builds & .deb packages (amd64, amd64_v3, arm64)
+        run: |
+          make deb
+          for pkg in dist/*.deb; do
+            dpkg-deb --info "$pkg"
+            dpkg-deb --contents "$pkg"
+          done

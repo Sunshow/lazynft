@@ -32,18 +32,21 @@
 
 ## 🚀 快速启动与安装
 
-### 方式一：直接下载预编译 Linux 静态单文件（零依赖，一行命令即用）
+### 方式一：Debian / Ubuntu `.deb` 包或 Linux 静态单文件安装（零依赖）
 
-前往 [GitHub Releases](https://github.com/Sunshow/lazynft/releases/latest) 下载对应架构（`linux-amd64`、`linux-amd64_v3`、`linux-arm64`），或在服务器上直接执行：
+前往 [GitHub Releases](https://github.com/Sunshow/lazynft/releases/latest) 下载对应架构（`amd64`、`amd64_v3`、`arm64`）：
 
 ```bash
-# Linux x86_64 通用版 (amd64)
+# Debian / Ubuntu 安装 .deb 包（以现代 CPU amd64_v3 为例，通用老机器可换为 linux_amd64.deb，ARM 换为 linux_arm64.deb）
+VER=$(curl -fsSL https://api.github.com/repos/Sunshow/lazynft/releases/latest | grep -oE '"tag_name": *"v[^"]+"' | head -1 | cut -d'"' -f4 | sed 's/^v//')
+curl -fLO "https://github.com/Sunshow/lazynft/releases/latest/download/lazynft_${VER}_linux_amd64_v3.deb"
+sudo apt install "./lazynft_${VER}_linux_amd64_v3.deb"
+
+# 或在任意发行版（Debian / Ubuntu / RHEL / Rocky / Alpine / Arch）直接拉取静态单文件：
 sudo curl -fLo /usr/local/bin/lazynft https://github.com/Sunshow/lazynft/releases/latest/download/lazynft-linux-amd64 && sudo chmod +x /usr/local/bin/lazynft
-
-# 现代 CPU 高性能版 (x86-64-v3 / Haswell+ / Zen1+)
+# 现代 CPU 高性能版 (x86-64-v3 / Haswell+ / Zen1+)：
 sudo curl -fLo /usr/local/bin/lazynft https://github.com/Sunshow/lazynft/releases/latest/download/lazynft-linux-amd64_v3 && sudo chmod +x /usr/local/bin/lazynft
-
-# ARM64 服务器版
+# ARM64 服务器版：
 sudo curl -fLo /usr/local/bin/lazynft https://github.com/Sunshow/lazynft/releases/latest/download/lazynft-linux-arm64 && sudo chmod +x /usr/local/bin/lazynft
 ```
 

@@ -46,15 +46,21 @@ jobs:
       - name: Run unit & race tests
         run: go test -race ./...
 
-      - name: Build Linux static binaries (amd64, amd64_v3, arm64) & package archives
+      - name: Build Linux static binaries, .deb packages & tar.gz archives
         env:
           VER: ${{ steps.meta.outputs.version }}
         run: |
-          make cross VERSION="${VER}"
+          make deb VERSION="${VER}"
           mkdir -p release_assets
 
-          # Copy standalone static binaries for 1-line curl server deployment
+          # Copy standalone static binaries & Debian .deb packages
           cp dist/lazynft-linux-* release_assets/
+          cp dist/*.deb release_assets/
+
+          # Verify generated .deb metadata
+          for pkg in release_assets/*.deb; do
+            dpkg-deb --info "${pkg}"
+          done
 
           # Create standard tar.gz archives containing binary + README + LICENSE
           for target in linux-amd64 linux-amd64_v3 linux-arm64; do
