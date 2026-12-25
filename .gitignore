@@ -1,0 +1,5 @@
+# Binaries & build artifacts
+/lazynft
+/lazynft.exe
+/dist/
+*.nft.tmp
