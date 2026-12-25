@@ -93,7 +93,7 @@ func main() {
 			fmt.Fprintf(os.Stderr, "导出文件失败: %v\n", err)
 			os.Exit(1)
 		}
-		fmt.Printf("✓ 已导出规则脚本至 %s\n", exportPath)
+		fmt.Printf("[OK] 已导出规则脚本至 %s\n", exportPath)
 		return
 	}
 

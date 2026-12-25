@@ -260,24 +260,24 @@ func (m *ConnectModal) View(lang string, maxW int) string {
 		boxW = maxW - 6
 	}
 	var b strings.Builder
-	b.WriteString(StyleTitle.Render(T(lang, "🔌 连接目标切换与脚本导入/导出", "🔌 Target Backend & File Import/Export")) + "\n")
+	b.WriteString(StyleTitle.Render(T(lang, "连接目标切换与脚本导入/导出", "Target Backend & File Import/Export")) + "\n")
 	b.WriteString(StyleSubtle.Render(T(lang, "[Tab/↑↓] 移动  [←/→] 切换模式  [Ctrl+S / Enter] 执行  [Esc] 关闭", "[Tab/↑↓] Move  [←/→] Switch Mode  [Ctrl+S / Enter] Execute  [Esc] Close")) + "\n\n")
 
 	row := func(idx int, lCN, lEN, content string) {
 		cur := "  "
 		st := StyleSubtle
 		if m.FocusRow == idx {
-			cur = StyleAccentBold.Render("▸ ")
+			cur = StyleAccentBold.Render("> ")
 			st = StyleAccentBold
 		}
 		b.WriteString(cur + st.Render(PadRight(T(lang, lCN, lEN), 16)) + " " + content + "\n")
 	}
 
 	tabLabels := []string{
-		T(lang, "🟣 远程 SSH", "🟣 Remote SSH"),
-		T(lang, "🟢 本机 Linux", "🟢 Local Linux"),
-		T(lang, "🟡 离线沙盒", "🟡 Sandbox"),
-		T(lang, "📄 导入/导出文件", "📄 File I/O"),
+		T(lang, "远程 SSH", "Remote SSH"),
+		T(lang, "本机 Linux", "Local Linux"),
+		T(lang, "离线沙盒", "Sandbox"),
+		T(lang, "导入/导出文件", "File I/O"),
 	}
 	row(0, "连接/操作模式", "Mode", renderOptionChips(nil, tabLabels, int(m.Tab), m.FocusRow == 0))
 	b.WriteString("\n")
@@ -290,7 +290,7 @@ func (m *ConnectModal) View(lang string, maxW int) string {
 		row(3, "私钥路径(可选)", "Identity Key", m.InSSHKey.View())
 		sudoStr := "[ ] 直接执行 nft (当前为 root 用户)"
 		if m.UseSudo {
-			sudoStr = StyleCodePreview.Render("[✓] 使用 sudo -n nft (免密 sudo 权限)")
+			sudoStr = StyleCodePreview.Render("[x] 使用 sudo -n nft (免密 sudo 权限)")
 		}
 		row(4, "提权方式", "Privilege", sudoStr)
 
@@ -298,7 +298,7 @@ func (m *ConnectModal) View(lang string, maxW int) string {
 		b.WriteString("  " + StyleSubtle.Render(T(lang, "直接读写本机 Linux 内核 nftables (需在 Linux 上运行且具备 root 或免密 sudo 权限)", "Directly manage local Linux kernel nftables")) + "\n\n")
 		sudoStr := "[ ] 直接运行 nft (root)"
 		if m.UseSudo {
-			sudoStr = StyleCodePreview.Render("[✓] 使用 sudo -n nft")
+			sudoStr = StyleCodePreview.Render("[x] 使用 sudo -n nft")
 		}
 		row(1, "提权方式", "Privilege", sudoStr)
 
@@ -312,15 +312,15 @@ func (m *ConnectModal) View(lang string, maxW int) string {
 
 	case ConnTabFile:
 		opLabels := []string{
-			T(lang, "💾 导出当前规则集为 .nft 文件", "💾 Export current ruleset (.nft)"),
-			T(lang, "📂 从本地加载 .nft 或 nft -j JSON 文件", "📂 Import .nft or JSON file"),
+			T(lang, "导出当前规则集为 .nft 文件", "Export current ruleset (.nft)"),
+			T(lang, "从本地加载 .nft 或 nft -j JSON 文件", "Import .nft or JSON file"),
 		}
 		row(1, "文件操作", "Operation", renderOptionChips(nil, opLabels, m.FileOpMode, m.FocusRow == 1))
 		row(2, "文件路径", "File Path", m.InFilePath.View())
 		if m.FileOpMode == 0 {
 			fl := "[ ] 不包含 flush ruleset 头部"
 			if m.FlushHeader {
-				fl = StyleCodePreview.Render("[✓] 顶部包含 flush ruleset (可直接用作 /etc/nftables.conf)")
+				fl = StyleCodePreview.Render("[x] 顶部包含 flush ruleset (可直接用作 /etc/nftables.conf)")
 			}
 			row(3, "导出选项", "Flush Header", fl)
 		} else {
@@ -333,9 +333,9 @@ func (m *ConnectModal) View(lang string, maxW int) string {
 	if m.FocusRow == maxR-1 {
 		btn = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("#FFFFFF")).Background(lipgloss.Color("#4F46E5")).Padding(0, 2)
 	}
-	b.WriteString("\n  " + btn.Render(T(lang, "✓ [Enter / Ctrl+S] 立即执行", "✓ [Enter / Ctrl+S] Execute")) + "\n")
+	b.WriteString("\n  " + btn.Render(T(lang, "[Enter / Ctrl+S] 立即执行", "[Enter / Ctrl+S] Execute")) + "\n")
 	if m.ErrMsg != "" {
-		b.WriteString("\n" + StyleError.Render("⚠ "+m.ErrMsg) + "\n")
+		b.WriteString("\n" + StyleError.Render("[!] "+m.ErrMsg) + "\n")
 	}
 
 	return StyleModalBox.Width(boxW).Render(b.String())
@@ -353,7 +353,7 @@ func (r *RollbackModal) View(lang string, maxW int) string {
 		boxW = maxW - 6
 	}
 	var b strings.Builder
-	b.WriteString(StyleWarning.Render(T(lang, "🛡️ 防失联自动回滚保护已激活！", "🛡️ Deadman Auto-Rollback Protection Active!")) + "\n\n")
+	b.WriteString(StyleWarning.Render(T(lang, "[ROLLBACK] 防失联自动回滚保护已激活！", "[ROLLBACK] Deadman Auto-Rollback Protection Active!")) + "\n\n")
 	b.WriteString(T(lang,
 		fmt.Sprintf("新防火墙规则已应用。如果您仍能看到此界面并正常按键，说明您的连接未被阻断！\n若未确认，系统将在 %d 秒后自动恢复旧规则集以防止服务器锁死。", r.SecondsLeft),
 		fmt.Sprintf("New rules applied! Confirm below to keep changes, or old ruleset will auto-restore in %ds.", r.SecondsLeft),
@@ -370,7 +370,7 @@ func RenderHelpModal(lang string, maxW int) string {
 		boxW = maxW - 6
 	}
 	var b strings.Builder
-	b.WriteString(StyleTitle.Render(T(lang, "⌨️  lazynft 快捷键与操作指南 (按任意键或 Esc 关闭)", "⌨️  lazynft Keyboard Shortcuts (Press Esc or ? to close)")) + "\n\n")
+	b.WriteString(StyleTitle.Render(T(lang, "lazynft 快捷键与操作指南 (按任意键或 Esc 关闭)", "lazynft Keyboard Shortcuts (Press Esc or ? to close)")) + "\n\n")
 
 	lines := [][2]string{
 		{"1 / 2 / 3 / 4  (或 [ ])", T(lang, "切换顶部四大工作区: 规则浏览 / 快捷向导 / 待提交事务 / 全量脚本与速查", "Switch workspace tabs: Explorer / Wizards / Staged Queue / Script & Cheat Sheet")},

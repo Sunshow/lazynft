@@ -31,16 +31,16 @@ func (a *AppModel) renderStagedView(bodyW, bodyH int) string {
 	leftInnerW := leftW - 4
 	var lLines []string
 	lLines = append(lLines, StyleTitle.Render(TruncateWidth(
-		fmt.Sprintf(T(a.lang, "📋 待提交变更队列 (%d 项操作)", "📋 Staged Transaction Queue (%d ops)"), len(a.stagedOps)),
+		fmt.Sprintf(T(a.lang, "待提交变更队列 (%d 项操作)", "Staged Transaction Queue (%d ops)"), len(a.stagedOps)),
 		leftInnerW,
 	)))
 
 	rbStatus := StyleSubtle.Render(T(a.lang, "(沙盒模式立即内存生效)", "(Sandbox in-memory apply)"))
 	if a.backend.SupportsRollback() {
 		if a.useRollback {
-			rbStatus = StyleCodePreview.Render(T(a.lang, "[R] 防失联 30s 自动回滚: 已开启 ✓", "[R] 30s Deadman Rollback: ON ✓"))
+			rbStatus = StyleCodePreview.Render(T(a.lang, "[R] 防失联 30s 自动回滚: 已开启 [ON]", "[R] 30s Deadman Rollback: ON"))
 		} else {
-			rbStatus = StyleWarning.Render(T(a.lang, "[R] 防失联 30s 自动回滚: 已关闭", "[R] 30s Deadman Rollback: OFF"))
+			rbStatus = StyleWarning.Render(T(a.lang, "[R] 防失联 30s 自动回滚: 已关闭 [OFF]", "[R] 30s Deadman Rollback: OFF"))
 		}
 	}
 	lLines = append(lLines, rbStatus)
@@ -73,7 +73,7 @@ func (a *AppModel) renderStagedView(bodyW, bodyH int) string {
 			op := a.stagedOps[i]
 			prefix := fmt.Sprintf(" %d. ", i+1)
 			if i == a.stagedCursor {
-				prefix = fmt.Sprintf("▸%d. ", i+1)
+				prefix = fmt.Sprintf(">%d. ", i+1)
 			}
 			line := PadRight(prefix+op.Summary(a.lang), leftInnerW)
 			if i == a.stagedCursor {
@@ -81,7 +81,7 @@ func (a *AppModel) renderStagedView(bodyW, bodyH int) string {
 			}
 			lLines = append(lLines, line)
 			if op.RiskWarning != "" && i == a.stagedCursor && len(lLines) < innerH-1 {
-				lLines = append(lLines, StyleWarning.Render(TruncateWidth("   ⚠ "+op.RiskWarning, leftInnerW)))
+				lLines = append(lLines, StyleWarning.Render(TruncateWidth("   [!] "+op.RiskWarning, leftInnerW)))
 			}
 		}
 	}
@@ -105,7 +105,7 @@ func (a *AppModel) renderStagedView(bodyW, bodyH int) string {
 	// Right Pane: Exact `nft -f -` Atomic Transaction Script Preview
 	rightInnerW := rightW - 4
 	var rLines []string
-	rLines = append(rLines, StyleTitle.Render(TruncateWidth(T(a.lang, "⚡ 原子批处理事务脚本 (`nft -f -` Stdin 预览)", "⚡ Atomic Transaction Script (`nft -f -` Stdin)"), rightInnerW)))
+	rLines = append(rLines, StyleTitle.Render(TruncateWidth(T(a.lang, "原子批处理事务脚本 (`nft -f -` Stdin 预览)", "Atomic Transaction Script (`nft -f -` Stdin)"), rightInnerW)))
 	rLines = append(rLines, StyleSubtle.Render(TruncateWidth(T(a.lang, "以下所有指令将在单次 Netlink 原子事务中一并提交（要么全部成功，要么零改动回退）| 按 [y] 复制全部", "Executed as a single all-or-nothing kernel netlink transaction | [y] Copy All"), rightInnerW)))
 	rLines = append(rLines, "")
 

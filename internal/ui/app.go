@@ -207,8 +207,8 @@ func (a *AppModel) stageOp(op model.StagedOp) {
 	a.dryRunStatus = ""
 	a.recomputeEffective()
 	a.toast(T(a.lang,
-		fmt.Sprintf("✓ 已加入待提交事务 (%d 项): %s — 按 [S] 提交生效 或 [u] 撤销", len(a.stagedOps), op.Summary("cn")),
-		fmt.Sprintf("✓ Staged (%d ops): %s — Press [S] to Apply or [u] Undo", len(a.stagedOps), op.Summary("en")),
+		fmt.Sprintf("[OK] 已加入待提交事务 (%d 项): %s — 按 [S] 提交生效 或 [u] 撤销", len(a.stagedOps), op.Summary("cn")),
+		fmt.Sprintf("[OK] Staged (%d ops): %s — Press [S] to Apply or [u] Undo", len(a.stagedOps), op.Summary("en")),
 	), false)
 }
 
@@ -218,7 +218,7 @@ func (a *AppModel) copyText(text, descCN, descEN string) {
 		a.toast(T(a.lang, "已输出剪贴板序列 (部分无界面终端需支持 OSC52): ", "Copied via OSC52: ")+TruncateWidth(text, 56), false)
 		return
 	}
-	a.toast(T(a.lang, "📋 已复制到剪贴板: "+descCN, "📋 Copied to clipboard: "+descEN), false)
+	a.toast(T(a.lang, "[OK] 已复制到剪贴板: "+descCN, "[OK] Copied to clipboard: "+descEN), false)
 }
 
 func tickRollbackSecond() tea.Cmd {
@@ -239,7 +239,7 @@ func (a *AppModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			a.rollbackModal.SecondsLeft--
 			if a.rollbackModal.SecondsLeft <= 0 {
 				a.rollbackModal = nil
-				a.toast(T(a.lang, "⏱ 超时未确认，后台守护进程已自动触发旧防火墙规则回滚！正在重新加载...", "⏱ Timeout reached; deadman timer triggered rollback! Reloading..."), true)
+				a.toast(T(a.lang, "[!] 超时未确认，后台守护进程已自动触发旧防火墙规则回滚！正在重新加载...", "[!] Timeout reached; deadman timer triggered rollback! Reloading..."), true)
 				return a, a.cmdReloadRuleset()
 			}
 			return a, tickRollbackSecond()
@@ -254,18 +254,18 @@ func (a *AppModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		a.baseRS = msg.rs
 		a.recomputeEffective()
-		a.toast(T(a.lang, "✓ 已刷新最新规则集", "✓ Ruleset reloaded"), false)
+		a.toast(T(a.lang, "[OK] 已刷新最新规则集", "[OK] Ruleset reloaded"), false)
 		return a, nil
 
 	case dryRunResultMsg:
 		a.busy = false
 		if msg.err != nil {
 			a.dryRunIsErr = true
-			a.dryRunStatus = "✗ " + msg.err.Error()
-			a.toast(T(a.lang, "✗ 语法预检未通过，请查看事务详情", "✗ Dry-run check failed"), true)
+			a.dryRunStatus = "[ERR] " + msg.err.Error()
+			a.toast(T(a.lang, "[ERR] 语法预检未通过，请查看事务详情", "[ERR] Dry-run check failed"), true)
 		} else {
 			a.dryRunIsErr = false
-			a.dryRunStatus = T(a.lang, "✓ 语法预检通过 (nft -c -f - 零错误，可放心按 [S] 原子提交！)", "✓ Dry-run syntax check passed (`nft -c -f -` OK)!")
+			a.dryRunStatus = T(a.lang, "[OK] 语法预检通过 (nft -c -f - 零错误，可放心按 [S] 原子提交！)", "[OK] Dry-run syntax check passed (`nft -c -f -` OK)!")
 			a.toast(a.dryRunStatus, false)
 		}
 		return a, nil
@@ -274,8 +274,8 @@ func (a *AppModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		a.busy = false
 		if msg.err != nil {
 			a.dryRunIsErr = true
-			a.dryRunStatus = "✗ " + msg.err.Error()
-			a.toast(T(a.lang, "✗ 事务提交失败: ", "✗ Apply failed: ")+msg.err.Error(), true)
+			a.dryRunStatus = "[ERR] " + msg.err.Error()
+			a.toast(T(a.lang, "[ERR] 事务提交失败: ", "[ERR] Apply failed: ")+msg.err.Error(), true)
 			return a, nil
 		}
 		a.stagedOps = nil
@@ -292,7 +292,7 @@ func (a *AppModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			return a, tickRollbackSecond()
 		}
-		a.toast(T(a.lang, "🎉 原子事务已成功应用并生效！", "🎉 Atomic transaction applied successfully!"), false)
+		a.toast(T(a.lang, "[OK] 原子事务已成功应用并生效！", "[OK] Atomic transaction applied successfully!"), false)
 		return a, nil
 
 	case backendSwitchedMsg:
@@ -314,7 +314,7 @@ func (a *AppModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				break
 			}
 		}
-		a.toast("✓ "+msg.msg, false)
+		a.toast("[OK] "+msg.msg, false)
 		return a, nil
 
 	case tea.KeyMsg:
@@ -340,7 +340,7 @@ func (a *AppModel) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			if cancelFn != nil {
 				_ = cancelFn()
 			}
-			a.toast(T(a.lang, "✓ 已确认连接正常，防失联自动回滚定时器已取消，新规则永久生效！", "✓ Confirmed! Auto-rollback cancelled; new rules kept."), false)
+			a.toast(T(a.lang, "[OK] 已确认连接正常，防失联自动回滚定时器已取消，新规则永久生效！", "[OK] Confirmed! Auto-rollback cancelled; new rules kept."), false)
 		}
 		return a, nil
 	}
@@ -452,8 +452,8 @@ func (a *AppModel) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		if len(a.stagedOps) > 0 && !a.quitConfirmPending {
 			a.quitConfirmPending = true
 			a.statusMsg = T(a.lang,
-				fmt.Sprintf("⚠ 当前还有 %d 项未提交变更！再按一次 [q] 放弃并退出，或按 [S] 提交生效", len(a.stagedOps)),
-				fmt.Sprintf("⚠ You have %d uncommitted staged ops! Press [q] again to quit, or [S] to apply", len(a.stagedOps)),
+				fmt.Sprintf("[!] 当前还有 %d 项未提交变更！再按一次 [q] 放弃并退出，或按 [S] 提交生效", len(a.stagedOps)),
+				fmt.Sprintf("[!] You have %d uncommitted staged ops! Press [q] again to quit, or [S] to apply", len(a.stagedOps)),
 			)
 			a.statusIsErr = true
 			return a, nil
@@ -518,7 +518,7 @@ func (a *AppModel) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		last := a.stagedOps[len(a.stagedOps)-1]
 		a.stagedOps = a.stagedOps[:len(a.stagedOps)-1]
 		a.recomputeEffective()
-		a.toast(T(a.lang, "↩ 已撤销: "+last.Summary("cn"), "↩ Undid: "+last.Summary("en")), false)
+		a.toast(T(a.lang, "[UNDO] 已撤销: "+last.Summary("cn"), "[UNDO] Undid: "+last.Summary("en")), false)
 		return a, nil
 
 	case "c":
@@ -889,7 +889,7 @@ func (a *AppModel) handleExplorerDelete() (tea.Model, tea.Cmd) {
 				expr := r.RenderRuleExpr(a.selectedTable())
 				if a.removePendingCommandContaining(expr) {
 					a.recomputeEffective()
-					a.toast(T(a.lang, "↩ 已从待提交队列撤回该新增规则", "↩ Removed uncommitted rule from staged queue"), false)
+					a.toast(T(a.lang, "[UNDO] 已从待提交队列撤回该新增规则", "[UNDO] Removed uncommitted rule from staged queue"), false)
 				} else {
 					a.toast(T(a.lang, "可按 [u] 撤销最近的待提交操作", "Press [u] to undo recent staged operation"), false)
 				}
@@ -922,7 +922,7 @@ func (a *AppModel) handleExplorerDelete() (tea.Model, tea.Cmd) {
 	case TreeChain:
 		c := it.Chain
 		a.confirmModal = &ConfirmModal{
-			Title: T(a.lang, fmt.Sprintf("确认删除链 [%s %s ▸ %s]？", c.Family, c.Table, c.Name), fmt.Sprintf("Delete chain [%s]?", c.Name)),
+			Title: T(a.lang, fmt.Sprintf("确认删除链 [%s %s / %s]？", c.Family, c.Table, c.Name), fmt.Sprintf("Delete chain [%s]?", c.Name)),
 			Body:  T(a.lang, "将先清空该链中的规则并删除此链。", "Flushes and deletes this chain."),
 			PendingOp: model.StagedOp{
 				Kind:      model.OpDeleteChain,
@@ -1260,7 +1260,7 @@ func (a *AppModel) executeConnectAction(act ConnectAction) tea.Cmd {
 		if err := os.WriteFile(act.FilePath, []byte(script), 0644); err != nil {
 			a.toast(T(a.lang, "导出保存失败: ", "Export failed: ")+err.Error(), true)
 		} else {
-			a.toast(T(a.lang, "💾 已成功导出规则脚本至: "+act.FilePath, "💾 Saved ruleset script to: "+act.FilePath), false)
+			a.toast(T(a.lang, "[OK] 已成功导出规则脚本至: "+act.FilePath, "[OK] Saved ruleset script to: "+act.FilePath), false)
 		}
 		return nil
 	}
@@ -1377,23 +1377,23 @@ func (a *AppModel) activeModalView() string {
 }
 
 func (a *AppModel) renderHeader() string {
-	logo := StyleAppLogo.Render("🛡 LAZYNFT")
+	logo := StyleAppLogo.Render("LAZYNFT")
 
 	var modeBadge string
 	switch a.backend.Kind() {
 	case backend.ModeLocal:
-		modeBadge = StyleModeLocal.Render("● " + a.backend.Label())
+		modeBadge = StyleModeLocal.Render(a.backend.Label())
 	case backend.ModeSSH:
-		modeBadge = StyleModeSSH.Render("● " + a.backend.Label())
+		modeBadge = StyleModeSSH.Render(a.backend.Label())
 	default:
-		modeBadge = StyleModeSandbox.Render("● " + a.backend.Label())
+		modeBadge = StyleModeSandbox.Render(a.backend.Label())
 	}
 
 	var stageBadge string
 	if len(a.stagedOps) > 0 {
-		stageBadge = StylePendingBadge.Render(fmt.Sprintf(T(a.lang, "⚡ %d 待提交 ([S]生效/[u]撤销)", "⚡ %d Staged ([S]Apply)"), len(a.stagedOps)))
+		stageBadge = StylePendingBadge.Render(fmt.Sprintf(T(a.lang, "* %d 待提交 ([S]生效/[u]撤销)", "* %d Staged ([S]Apply)"), len(a.stagedOps)))
 	} else {
-		stageBadge = StyleCleanBadge.Render(T(a.lang, "✓ 已同步", "✓ Clean"))
+		stageBadge = StyleCleanBadge.Render(T(a.lang, "[SYNCED]", "[CLEAN]"))
 	}
 
 	langHint := StyleSubtle.Render(T(a.lang, "[C]目标 [w]导出 [L]EN [?]帮助", "[C]Target [w]Export [L]中文 [?]Help"))
@@ -1416,7 +1416,7 @@ func (a *AppModel) renderHeader() string {
 	var renderedTabs []string
 	for i, tt := range tabTitles {
 		if i == a.activeTab {
-			renderedTabs = append(renderedTabs, StyleTabActive.Render("▸ "+tt))
+			renderedTabs = append(renderedTabs, StyleTabActive.Render("> "+tt))
 		} else {
 			renderedTabs = append(renderedTabs, StyleTabInactive.Render("  "+tt))
 		}
@@ -1453,12 +1453,12 @@ func (a *AppModel) renderFooter() string {
 
 	toast := a.statusMsg
 	if a.busy {
-		toast = "⏳ " + toast
+		toast = "[...] " + toast
 	}
 	toastStyle := StyleSubtle
 	if a.statusIsErr {
 		toastStyle = StyleError
-	} else if strings.HasPrefix(toast, "✓") || strings.HasPrefix(toast, "🎉") || strings.HasPrefix(toast, "📋") || strings.HasPrefix(toast, "💾") {
+	} else if strings.HasPrefix(toast, "[OK]") {
 		toastStyle = StyleCodePreview
 	}
 	toastLine := toastStyle.Render(TruncateWidth(toast, a.width-2))

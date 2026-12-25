@@ -82,7 +82,7 @@ func (a *AppModel) renderTreePane(boxW, boxH int) string {
 	}
 
 	var lines []string
-	hdr := StyleTitle.Render(TruncateWidth(T(a.lang, "🗂 表 / 链 / 集合 ([n]新建)", "🗂 Tables / Chains / Sets ([n]New)"), innerW))
+	hdr := StyleTitle.Render(TruncateWidth(T(a.lang, "表 / 链 / 集合 ([n]新建)", "Tables / Chains / Sets ([n]New)"), innerW))
 	lines = append(lines, hdr)
 
 	if len(a.treeItems) == 0 {
@@ -102,14 +102,19 @@ func (a *AppModel) renderTreePane(boxW, boxH int) string {
 
 		for i := start; i < end; i++ {
 			it := a.treeItems[i]
+			isLastInTable := i+1 >= len(a.treeItems) || a.treeItems[i+1].Kind == TreeTable
+			branch := "├─"
+			if isLastInTable {
+				branch = "└─"
+			}
 			var plain string
 			switch it.Kind {
 			case TreeTable:
 				badge := ""
 				if it.Table.Handle >= StagedVirtualHandleMin {
-					badge = " ★"
+					badge = " *"
 				}
-				plain = fmt.Sprintf("▾ [%s] %s%s", it.Table.Family, it.Table.Name, badge)
+				plain = fmt.Sprintf("[%s] %s%s", it.Table.Family, it.Table.Name, badge)
 			case TreeChain:
 				c := it.Chain
 				meta := "sub"
@@ -122,10 +127,10 @@ func (a *AppModel) renderTreePane(boxW, boxH int) string {
 					}
 					meta = fmt.Sprintf("%s/%d%s", shortHook(c.Hook), c.Priority, pol)
 				}
-				plain = fmt.Sprintf("  ⛓ %s [%s] (%d)", c.Name, meta, len(c.Rules))
+				plain = fmt.Sprintf(" %s %s [%s] (%d)", branch, c.Name, meta, len(c.Rules))
 			case TreeSet:
 				s := it.Set
-				plain = fmt.Sprintf("  📦 @%s (%d)", s.Name, len(s.Elements))
+				plain = fmt.Sprintf(" %s @%s (%d)", branch, s.Name, len(s.Elements))
 			}
 
 			rowStr := PadRight(plain, innerW)
@@ -233,11 +238,11 @@ func (a *AppModel) renderChainRulesPane(c *model.Chain, innerW, innerH int) stri
 		polBadge = " " + StyleSubtle.Render(T(a.lang, "[自定义子链]", "[regular chain]"))
 	}
 
-	titleLeft := StyleTitle.Render(fmt.Sprintf("⛓ %s %s ▸ %s", c.Family, c.Table, c.Name)) + polBadge
+	titleLeft := StyleTitle.Render(fmt.Sprintf("%s %s / %s", c.Family, c.Table, c.Name)) + polBadge
 	if a.filterActive {
-		titleLeft += "  " + StyleWarning.Render("🔍 "+a.filterInput.View())
+		titleLeft += "  " + StyleWarning.Render("Filter: "+a.filterInput.View())
 	} else if a.filterQuery != "" {
-		titleLeft += "  " + StyleWarning.Render(fmt.Sprintf("🔍 %q ([Esc]清除)", a.filterQuery))
+		titleLeft += "  " + StyleWarning.Render(fmt.Sprintf("Filter: %q ([Esc]清除)", a.filterQuery))
 	}
 	lines = append(lines, titleLeft)
 
@@ -320,7 +325,7 @@ func (a *AppModel) renderChainRulesPane(c *model.Chain, innerW, innerH int) stri
 			r := rules[idx]
 			hdlStr := fmt.Sprintf("#%d", r.Handle)
 			if r.Handle >= StagedVirtualHandleMin {
-				hdlStr = T(a.lang, "★待交", "*NEW")
+				hdlStr = T(a.lang, "*待交", "*NEW")
 			}
 
 			protoPort := formatRuleProtoPort(r)
@@ -334,7 +339,7 @@ func (a *AppModel) renderChainRulesPane(c *model.Chain, innerW, innerH int) stri
 			}
 			cmt := r.Comment
 			if cmt == "" && r.RateLimit != "" {
-				cmt = "⚡" + r.RateLimit
+				cmt = "limit:" + r.RateLimit
 			} else if cmt == "" && r.IsRawOnly {
 				cmt = r.RawExpr
 			}
@@ -348,7 +353,7 @@ func (a *AppModel) renderChainRulesPane(c *model.Chain, innerW, innerH int) stri
 					verdictPlain = "MASQ"
 				}
 				var cols []string
-				cols = append(cols, PadRight("▸"+hdlStr, wHandle))
+				cols = append(cols, PadRight(">"+hdlStr, wHandle))
 				cols = append(cols, PadRight(verdictPlain, wAction))
 				cols = append(cols, PadRight(protoPort, wProto))
 				cols = append(cols, PadRight(addrFlow, wAddr))
@@ -398,7 +403,7 @@ func (a *AppModel) renderSetElementsPane(s *model.Set, innerW, innerH int) strin
 	if s.Timeout != "" {
 		toStr = " timeout:" + s.Timeout
 	}
-	hdr := StyleTitle.Render(fmt.Sprintf("📦 %s %s ▸ @%s", s.Family, s.Table, s.Name)) +
+	hdr := StyleTitle.Render(fmt.Sprintf("set %s %s / @%s", s.Family, s.Table, s.Name)) +
 		fmt.Sprintf(" [type:%s flags:%s%s]", s.KeyType, flagsStr, toStr)
 	lines = append(lines, hdr)
 
@@ -456,7 +461,7 @@ func (a *AppModel) renderSetElementsPane(s *model.Set, innerW, innerH int) strin
 			}
 			prefix := "  "
 			if i == a.rightCursor {
-				prefix = "▸ "
+				prefix = "> "
 			}
 			rowPlain := PadRight(strings.Join([]string{
 				PadRight(prefix+el.Value, wVal),
@@ -489,7 +494,7 @@ func (a *AppModel) renderSyntaxLens(boxW, boxH int) string {
 	if it != nil && it.Kind == TreeSet && it.Set != nil {
 		s := it.Set
 		createCLI := model.ShellQuoteNFT(s.RenderAddSetCommand(), useSudo)
-		lines = append(lines, StyleAccentBold.Render(T(a.lang, "🔍 集合语法透视 ([y] 复制命令): ", "🔍 Set Syntax Lens ([y] Copy): "))+
+		lines = append(lines, StyleAccentBold.Render(T(a.lang, "集合语法 ([y] 复制命令): ", "Set Syntax ([y] Copy): "))+
 			T(a.lang, fmt.Sprintf("在规则源/目标地址栏输入 @%s 即可高效匹配此集合中全部 %d 个条目", s.Name, len(s.Elements)),
 				fmt.Sprintf("Reference via @%s in rules (%d elements)", s.Name, len(s.Elements))))
 		lines = append(lines, StyleCodePreview.Render(TruncateWidth(createCLI, innerW)))
@@ -504,22 +509,22 @@ func (a *AppModel) renderSyntaxLens(boxW, boxH int) string {
 		if len(rules) > 0 && a.rightCursor >= 0 && a.rightCursor < len(rules) {
 			r := rules[a.rightCursor]
 			addCLI := model.ShellQuoteNFT(r.RenderAddCommand("add", 0, a.selectedTable()), useSudo)
-			lines = append(lines, StyleAccentBold.Render(T(a.lang, "🔍 语义透视: ", "🔍 Meaning:  "))+TruncateWidth(r.ExplainHuman(a.lang), innerW-13))
-			lines = append(lines, StyleAccentBold.Render(T(a.lang, "📋 等价命令: ", "📋 CLI ([y]): "))+StyleCodePreview.Render(TruncateWidth(addCLI, innerW-13)))
+			lines = append(lines, StyleAccentBold.Render(T(a.lang, "规则语义: ", "Meaning:  "))+TruncateWidth(r.ExplainHuman(a.lang), innerW-10))
+			lines = append(lines, StyleAccentBold.Render(T(a.lang, "等价命令: ", "CLI ([y]): "))+StyleCodePreview.Render(TruncateWidth(addCLI, innerW-10)))
 			if r.Handle > 0 && r.Handle < StagedVirtualHandleMin {
 				delCLI := model.ShellQuoteNFT(r.RenderDeleteCommand(), useSudo)
 				insCLI := fmt.Sprintf("insert rule %s %s %s position %d ...", r.Family, r.Table, r.Chain, r.Handle)
-				lines = append(lines, StyleSubtle.Render(TruncateWidth(fmt.Sprintf("句柄操作(Handle #%d): 删除 → %s  |  前插 → %s", r.Handle, delCLI, model.ShellQuoteNFT(insCLI, useSudo)), innerW)))
+				lines = append(lines, StyleSubtle.Render(TruncateWidth(fmt.Sprintf("句柄操作(Handle #%d): 删除 -> %s  |  前插 -> %s", r.Handle, delCLI, model.ShellQuoteNFT(insCLI, useSudo)), innerW)))
 			} else {
-				lines = append(lines, StyleWarning.Render(TruncateWidth(T(a.lang, "★ 此规则位于待提交队列中 — 按 [S] 原子提交至内核生效，或按 [u] 撤销", "★ Rule is staged in transaction queue — Press [S] to apply or [u] to undo"), innerW)))
+				lines = append(lines, StyleWarning.Render(TruncateWidth(T(a.lang, "* 此规则位于待提交队列中 — 按 [S] 原子提交至内核生效，或按 [u] 撤销", "* Rule is staged in transaction queue — Press [S] to apply or [u] to undo"), innerW)))
 			}
 		} else {
 			chainCLI := model.ShellQuoteNFT(c.RenderAddChainCommand(), useSudo)
-			lines = append(lines, StyleAccentBold.Render(T(a.lang, "🔍 链定义语法: ", "🔍 Chain CLI: "))+StyleCodePreview.Render(TruncateWidth(chainCLI, innerW-15)))
+			lines = append(lines, StyleAccentBold.Render(T(a.lang, "链定义语法: ", "Chain CLI: "))+StyleCodePreview.Render(TruncateWidth(chainCLI, innerW-12)))
 			lines = append(lines, StyleSubtle.Render(TruncateWidth(T(a.lang, "提示: 按 [a] 可视化添加规则 | 按 [p] 切换默认策略 (ACCEPT/DROP) | 按 [y] 复制上方命令", "Hint: [a] Add Rule | [p] Toggle Default Policy | [y] Copy CLI"), innerW)))
 		}
 	} else {
-		lines = append(lines, StyleSubtle.Render(T(a.lang, "🔍 语法透视镜：移动光标选中任意表、链、集合或规则，此处将实时翻译为大白话并展示可直接复制的标准 nft 命令。", "🔍 Syntax Lens: Highlight any item to see plain explanation and exact shell-ready nft command.")))
+		lines = append(lines, StyleSubtle.Render(T(a.lang, "语法透视：移动光标选中任意表、链、集合或规则，此处实时解析规则语义并展示可直接复制的标准 nft 命令。", "Syntax Lens: Highlight any item to see plain explanation and exact shell-ready nft command.")))
 	}
 
 	return StylePaneBlurred.Width(boxW - 2).Height(innerH).Render(FitPaneContent(lines, innerW, innerH))
@@ -584,9 +589,9 @@ func formatRuleAddrFlow(r *model.Rule) string {
 	}
 	dst := r.DstAddr
 	if r.NATTarget != "" {
-		dst = "⇒" + r.NATTarget
+		dst = "=>" + r.NATTarget
 	} else if r.JumpTarget != "" {
-		dst = "↪" + r.JumpTarget
+		dst = "->" + r.JumpTarget
 	} else if dst == "" {
 		dst = "*"
 	}

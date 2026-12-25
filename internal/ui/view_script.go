@@ -16,8 +16,8 @@ func (a *AppModel) renderScriptAndCheatView(bodyW, bodyH int) string {
 
 	var lines []string
 	subTabs := []string{
-		T(a.lang, "📄 全量 /etc/nftables.conf 脚本预览 ([y]复制 / [w]导出文件)", "📄 Full /etc/nftables.conf Script ([y]Copy / [w]Export)"),
-		T(a.lang, "📖 iptables → nft 对照速查手册 & 钩子流向图", "📖 iptables → nft Cheat Sheet & Hook Flow"),
+		T(a.lang, "全量 /etc/nftables.conf 脚本预览 ([y]复制 / [w]导出文件)", "Full /etc/nftables.conf Script ([y]Copy / [w]Export)"),
+		T(a.lang, "iptables -> nft 对照速查手册 & 钩子流向图", "iptables -> nft Cheat Sheet & Hook Flow"),
 	}
 	var tabHeader []string
 	for i, lbl := range subTabs {
@@ -86,7 +86,7 @@ func (a *AppModel) renderScriptAndCheatView(bodyW, bodyH int) string {
 			cat := fmt.Sprintf("[%s]", T(a.lang, e.CategoryCN, e.CategoryEN))
 			prefix := "  "
 			if i == a.cheatCursor {
-				prefix = "▸ "
+				prefix = "> "
 			}
 			row := PadRight(fmt.Sprintf("%s%-14s %s", prefix, cat, T(a.lang, e.TitleCN, e.TitleEN)), innerW)
 			if i == a.cheatCursor {
@@ -99,7 +99,7 @@ func (a *AppModel) renderScriptAndCheatView(bodyW, bodyH int) string {
 		lines = append(lines, StyleSubtle.Render(strings.Repeat("─", innerW)))
 		lines = append(lines, StyleSubtle.Render(TruncateWidth("旧版对比 (iptables/ipset): "+sel.LegacyCmd, innerW)))
 		lines = append(lines, StyleAccentBold.Render("nft 命令 ([y]复制): ")+StyleCodePreview.Render(TruncateWidth(sel.NFTCmd, innerW-20)))
-		lines = append(lines, StyleWarning.Render("💡 "+TruncateWidth(T(a.lang, sel.NoteCN, sel.NoteEN), innerW-4)))
+		lines = append(lines, StyleWarning.Render(T(a.lang, "说明: ", "Note: ")+TruncateWidth(T(a.lang, sel.NoteCN, sel.NoteEN), innerW-6)))
 	}
 
 	return StylePaneFocused.Width(bodyW - 2).Height(innerH).Render(FitPaneContent(lines, innerW, innerH))

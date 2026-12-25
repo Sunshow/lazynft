@@ -1,8 +1,6 @@
 package ui
 
 import (
-	"fmt"
-
 	"github.com/charmbracelet/lipgloss"
 	"github.com/sunshow/lazynft/internal/model"
 )
@@ -77,7 +75,7 @@ func (a *AppModel) renderWizardsView(bodyW, bodyH int) string {
 	// Left Pane: Wizard catalog
 	var leftLines []string
 	leftInnerW := leftW - 4
-	leftLines = append(leftLines, StyleTitle.Render(TruncateWidth(T(a.lang, "⚡ 零语法场景向导与安全模板", "⚡ Zero-Syntax Scenario Wizards"), leftInnerW)))
+	leftLines = append(leftLines, StyleTitle.Render(TruncateWidth(T(a.lang, "场景向导与安全基线模板", "Scenario Wizards & Baselines"), leftInnerW)))
 	leftLines = append(leftLines, StyleSubtle.Render(TruncateWidth(T(a.lang, "[↑/↓] 选择场景   [Enter / →] 填写参数", "[↑/↓] Select   [Enter / →] Configure"), leftInnerW)))
 	leftLines = append(leftLines, "")
 
@@ -85,9 +83,13 @@ func (a *AppModel) renderWizardsView(bodyW, bodyH int) string {
 	for i, w := range a.wizards {
 		if w.Category == "template" && !printedTplHeader {
 			printedTplHeader = true
-			leftLines = append(leftLines, StyleSubtle.Render(TruncateWidth(T(a.lang, "── 一键防火墙安全基线模板 ──", "── Full Firewall Baseline Templates ──"), leftInnerW)))
+			leftLines = append(leftLines, StyleSubtle.Render(TruncateWidth(T(a.lang, "── 防火墙安全基线模板 ──", "── Firewall Baseline Templates ──"), leftInnerW)))
 		}
-		label := fmt.Sprintf("%s %s", w.Icon, T(a.lang, w.TitleCN, w.TitleEN))
+		prefix := "  "
+		if i == a.wizardCursor {
+			prefix = "> "
+		}
+		label := prefix + T(a.lang, w.TitleCN, w.TitleEN)
 		row := PadRight(label, leftInnerW)
 		if i == a.wizardCursor {
 			row = StyleSelectedRow.Render(row)
@@ -105,7 +107,7 @@ func (a *AppModel) renderWizardsView(bodyW, bodyH int) string {
 	var rLines []string
 	w := a.wizards[a.wizardCursor]
 
-	rLines = append(rLines, StyleTitle.Render(w.Icon+" "+T(a.lang, w.TitleCN, w.TitleEN)))
+	rLines = append(rLines, StyleTitle.Render(T(a.lang, w.TitleCN, w.TitleEN)))
 	rLines = append(rLines, StyleSubtle.Render(TruncateWidth(T(a.lang, w.DescCN, w.DescEN), rightInnerW)))
 	rLines = append(rLines, "")
 
@@ -113,7 +115,7 @@ func (a *AppModel) renderWizardsView(bodyW, bodyH int) string {
 		cur := "  "
 		lblSt := StyleSubtle
 		if a.wizardPaneFocus == 1 && a.wizardFieldIdx == i {
-			cur = StyleAccentBold.Render("▸ ")
+			cur = StyleAccentBold.Render("> ")
 			lblSt = StyleAccentBold
 		}
 		lbl := PadRight(T(a.lang, f.LabelCN, f.LabelEN), 18)
@@ -133,22 +135,22 @@ func (a *AppModel) renderWizardsView(bodyW, bodyH int) string {
 		btnStyle = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("#FFFFFF")).Background(lipgloss.Color("#16A34A")).Padding(0, 2)
 	}
 	rLines = append(rLines, "")
-	rLines = append(rLines, "  "+btnStyle.Render(T(a.lang, "✓ [Ctrl+S / Enter] 一键生成并加入待提交事务", "✓ [Ctrl+S / Enter] Generate & Stage Commands"))+
+	rLines = append(rLines, "  "+btnStyle.Render(T(a.lang, "[Ctrl+S / Enter] 生成并加入待提交事务", "[Ctrl+S / Enter] Generate & Stage Commands"))+
 		"   "+StyleSubtle.Render(T(a.lang, "([Ctrl+Y] 直接复制全部命令)", "([Ctrl+Y] Copy All Commands)")))
 
 	if a.wizardErr != "" {
-		rLines = append(rLines, StyleError.Render("  ⚠ "+a.wizardErr))
+		rLines = append(rLines, StyleError.Render("  [!] "+a.wizardErr))
 	}
 
 	// Live preview of generated nft commands!
 	rLines = append(rLines, "")
-	rLines = append(rLines, StyleAccentBold.Render(T(a.lang, "📜 实时生成的原子 nft 命令预览 (告别手写语法):", "📜 Live Generated Atomic nft Commands:")))
+	rLines = append(rLines, StyleAccentBold.Render(T(a.lang, "实时生成的原子 nft 命令预览:", "Live Generated Atomic nft Commands:")))
 	previewOp, err := model.BuildWizardCommands(w.ID, a.currentWizardValues(), a.effectiveRS)
 	if err != nil {
 		rLines = append(rLines, StyleWarning.Render("  ("+err.Error()+")"))
 	} else {
 		if previewOp.RiskWarning != "" {
-			rLines = append(rLines, StyleWarning.Render("  ⚠ "+TruncateWidth(previewOp.RiskWarning, rightInnerW-4)))
+			rLines = append(rLines, StyleWarning.Render("  [!] "+TruncateWidth(previewOp.RiskWarning, rightInnerW-6)))
 		}
 		useSudo := a.backend.UseSudo()
 		for _, cmd := range previewOp.Commands {

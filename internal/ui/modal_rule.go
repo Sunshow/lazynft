@@ -487,8 +487,8 @@ func (m *RuleBuilderModal) View(lang string, maxW int) string {
 
 	var b strings.Builder
 	title := T(lang,
-		fmt.Sprintf("✨ 可视化规则构建器 — %s %s ▸ %s", m.Family, m.TableName, m.ChainName),
-		fmt.Sprintf("✨ Visual Rule Builder — %s %s ▸ %s", m.Family, m.TableName, m.ChainName),
+		fmt.Sprintf("可视化规则构建器 — %s %s / %s", m.Family, m.TableName, m.ChainName),
+		fmt.Sprintf("Visual Rule Builder — %s %s / %s", m.Family, m.TableName, m.ChainName),
 	)
 	if m.Mode == RuleModeEdit {
 		title += fmt.Sprintf(" (Handle #%d)", m.RefHandle)
@@ -503,7 +503,7 @@ func (m *RuleBuilderModal) View(lang string, maxW int) string {
 		cursor := "  "
 		lblStyle := StyleSubtle
 		if m.FocusIdx == idx {
-			cursor = StyleAccentBold.Render("▸ ")
+			cursor = StyleAccentBold.Render("> ")
 			lblStyle = StyleAccentBold
 		}
 		lbl := PadRight(T(lang, labelCN, labelEN), 16)
@@ -543,11 +543,11 @@ func (m *RuleBuilderModal) View(lang string, maxW int) string {
 
 	cntBox := "[ ] counter"
 	if m.HasCounter {
-		cntBox = StyleCodePreview.Render("[✓] counter (流量统计)")
+		cntBox = StyleCodePreview.Render("[x] counter (流量统计)")
 	}
 	logBox := "[ ] log"
 	if m.LogEnabled {
-		logBox = StyleWarning.Render("[✓] log (内核日志)")
+		logBox = StyleWarning.Render("[x] log (内核日志)")
 	}
 	row(rfCounterLog, "计数与日志", "Counter & Log", cntBox+"   "+logBox+" "+StyleSubtle.Render("([Space]计数 / [g]日志)"))
 
@@ -577,10 +577,10 @@ func (m *RuleBuilderModal) View(lang string, maxW int) string {
 	if m.FocusIdx == rfSubmitBtn {
 		btnStyle = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("#FFFFFF")).Background(lipgloss.Color("#16A34A")).Padding(0, 2)
 	}
-	b.WriteString("\n  " + btnStyle.Render(T(lang, "✓ [Enter / Ctrl+S] 确认生成规则", "✓ [Enter / Ctrl+S] Stage Rule")) + "\n")
+	b.WriteString("\n  " + btnStyle.Render(T(lang, "[Enter / Ctrl+S] 确认生成规则", "[Enter / Ctrl+S] Stage Rule")) + "\n")
 
 	if m.ErrMsg != "" {
-		b.WriteString("\n" + StyleError.Render("⚠ "+m.ErrMsg) + "\n")
+		b.WriteString("\n" + StyleError.Render("[!] "+m.ErrMsg) + "\n")
 	}
 
 	// Live real-time nft CLI preview!

@@ -444,14 +444,14 @@ func (m *ObjectCreateModal) View(lang string, maxW int) string {
 		boxW = maxW - 6
 	}
 	var b strings.Builder
-	b.WriteString(StyleTitle.Render(T(lang, "➕ 新建表 / 链 / 集合向导", "➕ Create Table / Chain / Set")) + "\n")
+	b.WriteString(StyleTitle.Render(T(lang, "新建表 / 链 / 集合向导", "Create Table / Chain / Set")) + "\n")
 	b.WriteString(StyleSubtle.Render(T(lang, "[Tab/↑↓] 移动  [←/→/Space] 切换选项  [Ctrl+S] 确认创建  [Esc] 取消", "[Tab/↑↓] Move  [←/→/Space] Cycle  [Ctrl+S] Create  [Esc] Cancel")) + "\n\n")
 
 	row := func(idx int, lCN, lEN, content string) {
 		cur := "  "
 		st := StyleSubtle
 		if m.FocusRow == idx {
-			cur = StyleAccentBold.Render("▸ ")
+			cur = StyleAccentBold.Render("> ")
 			st = StyleAccentBold
 		}
 		b.WriteString(cur + st.Render(PadRight(T(lang, lCN, lEN), 16)) + " " + content + "\n")
@@ -471,7 +471,7 @@ func (m *ObjectCreateModal) View(lang string, maxW int) string {
 		row(2, "表名称", "Table Name", m.InName.View())
 		chk := "[ ] 仅创建空表"
 		if m.InitStdChains {
-			chk = StyleCodePreview.Render("[✓] 自动附带创建 input / forward / output 标准挂载链")
+			chk = StyleCodePreview.Render("[x] 自动附带创建 input / forward / output 标准挂载链")
 		}
 		row(3, "快捷初始化", "Auto Chains", chk)
 
@@ -500,11 +500,11 @@ func (m *ObjectCreateModal) View(lang string, maxW int) string {
 		row(2, "元素类型", "Element Type", renderOptionChips(nil, typeLabels, m.SetTypeIdx, m.FocusRow == 2))
 		f1 := "[ ] interval(网段/范围)"
 		if m.FlagInterval {
-			f1 = StyleCodePreview.Render("[✓] interval(网段/范围)")
+			f1 = StyleCodePreview.Render("[x] interval(网段/范围)")
 		}
 		f2 := "[ ] timeout(自动过期)"
 		if m.FlagTimeout {
-			f2 = StyleWarning.Render("[✓] timeout(自动过期)")
+			f2 = StyleWarning.Render("[x] timeout(自动过期)")
 		}
 		row(3, "特性开关", "Set Flags", f1+"  "+f2+" "+StyleSubtle.Render("([Space]网段 / [t]过期)"))
 		row(4, "默认过期时长", "Default Timeout", m.InTimeout.View())
@@ -516,9 +516,9 @@ func (m *ObjectCreateModal) View(lang string, maxW int) string {
 	if m.FocusRow == maxR-1 {
 		btn = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("#FFFFFF")).Background(lipgloss.Color("#16A34A")).Padding(0, 2)
 	}
-	b.WriteString("\n  " + btn.Render(T(lang, "✓ [Enter / Ctrl+S] 确认加入待提交队列", "✓ [Enter / Ctrl+S] Stage Object")) + "\n")
+	b.WriteString("\n  " + btn.Render(T(lang, "[Enter / Ctrl+S] 确认加入待提交队列", "[Enter / Ctrl+S] Stage Object")) + "\n")
 	if m.ErrMsg != "" {
-		b.WriteString("\n" + StyleError.Render("⚠ "+m.ErrMsg) + "\n")
+		b.WriteString("\n" + StyleError.Render("[!] "+m.ErrMsg) + "\n")
 	}
 
 	cmds := m.PreviewCommands()
@@ -660,12 +660,12 @@ func (m *SetElementModal) View(lang string, maxW int) string {
 		boxW = maxW - 6
 	}
 	var b strings.Builder
-	b.WriteString(StyleTitle.Render(fmt.Sprintf("📦 向集合 @%s (%s) 批量添加元素", m.TargetSet.Name, m.TargetSet.KeyType)) + "\n\n")
+	b.WriteString(StyleTitle.Render(fmt.Sprintf("向集合 @%s (%s) 批量添加元素", m.TargetSet.Name, m.TargetSet.KeyType)) + "\n\n")
 	row := func(idx int, label string, view string) {
 		cur := "  "
 		st := StyleSubtle
 		if m.FocusRow == idx {
-			cur = StyleAccentBold.Render("▸ ")
+			cur = StyleAccentBold.Render("> ")
 			st = StyleAccentBold
 		}
 		b.WriteString(cur + st.Render(PadRight(label, 14)) + " " + view + "\n")
@@ -678,9 +678,9 @@ func (m *SetElementModal) View(lang string, maxW int) string {
 	if m.FocusRow == 3 {
 		btn = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("#FFFFFF")).Background(lipgloss.Color("#16A34A")).Padding(0, 2)
 	}
-	b.WriteString("\n  " + btn.Render(T(lang, "✓ [Enter / Ctrl+S] 确认添加元素", "✓ [Enter / Ctrl+S] Stage Elements")) + "\n")
+	b.WriteString("\n  " + btn.Render(T(lang, "[Enter / Ctrl+S] 确认添加元素", "[Enter / Ctrl+S] Stage Elements")) + "\n")
 	if m.ErrMsg != "" {
-		b.WriteString("\n" + StyleError.Render("⚠ "+m.ErrMsg) + "\n")
+		b.WriteString("\n" + StyleError.Render("[!] "+m.ErrMsg) + "\n")
 	}
 	return StyleModalBox.Width(boxW).Render(b.String())
 }
@@ -698,7 +698,7 @@ func (c *ConfirmModal) View(lang string, maxW int) string {
 		boxW = maxW - 6
 	}
 	var b strings.Builder
-	b.WriteString(StyleWarning.Render("⚠ "+c.Title) + "\n\n")
+	b.WriteString(StyleWarning.Render("[!] "+c.Title) + "\n\n")
 	b.WriteString(c.Body + "\n\n")
 	for _, cmd := range c.PendingOp.Commands {
 		b.WriteString(StyleCodePreview.Render("  "+model.ShellQuoteNFT(cmd, true)) + "\n")

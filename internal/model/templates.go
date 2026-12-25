@@ -35,7 +35,6 @@ type WizardField struct {
 // WizardSpec defines a Quick Scenario Wizard shown in Tab 2.
 type WizardSpec struct {
 	ID       WizardID
-	Icon     string
 	Category string // "quick" or "template"
 	TitleCN  string
 	TitleEN  string
@@ -49,7 +48,6 @@ func AllWizards() []WizardSpec {
 	return []WizardSpec{
 		{
 			ID:       WizardOpenPort,
-			Icon:     "🔓",
 			Category: "quick",
 			TitleCN:  "一键开放服务端口 (Open Port)",
 			TitleEN:  "Open Service Port(s)",
@@ -64,7 +62,6 @@ func AllWizards() []WizardSpec {
 		},
 		{
 			ID:       WizardBanIP,
-			Icon:     "🚫",
 			Category: "quick",
 			TitleCN:  "封禁恶意 IP / 网段黑名单 (Ban IP/CIDR)",
 			TitleEN:  "Ban IP / CIDR via Set Blacklist",
@@ -78,7 +75,6 @@ func AllWizards() []WizardSpec {
 		},
 		{
 			ID:       WizardAllowIP,
-			Icon:     "✅",
 			Category: "quick",
 			TitleCN:  "添加信任白名单 IP / 网段 (Whitelist IP)",
 			TitleEN:  "Allow Trusted Admin IP / CIDR",
@@ -92,7 +88,6 @@ func AllWizards() []WizardSpec {
 		},
 		{
 			ID:       WizardPortForward,
-			Icon:     "🔀",
 			Category: "quick",
 			TitleCN:  "端口转发 / 内网穿透映射 (DNAT Port Forward)",
 			TitleEN:  "Port Forwarding (DNAT + Forward + Masquerade)",
@@ -108,7 +103,6 @@ func AllWizards() []WizardSpec {
 		},
 		{
 			ID:       WizardSSHRateGuard,
-			Icon:     "🛡️",
 			Category: "quick",
 			TitleCN:  "SSH / 端口防暴力破解限速 (Per-IP Rate Guard)",
 			TitleEN:  "SSH / Port Brute-Force Rate Limiter",
@@ -121,7 +115,6 @@ func AllWizards() []WizardSpec {
 		},
 		{
 			ID:       WizardNATGateway,
-			Icon:     "🌐",
 			Category: "quick",
 			TitleCN:  "软路由 / VPN 共享上网网关 (NAT Masquerade)",
 			TitleEN:  "Router / VPN NAT Masquerade Gateway",
@@ -134,7 +127,6 @@ func AllWizards() []WizardSpec {
 		},
 		{
 			ID:       WizardTplWebServer,
-			Icon:     "🚀",
 			Category: "template",
 			TitleCN:  "Web 服务器安全基线模板 (Web Server Baseline)",
 			TitleEN:  "Production Web Server Firewall Baseline",
@@ -148,7 +140,6 @@ func AllWizards() []WizardSpec {
 		},
 		{
 			ID:       WizardTplDockerSafe,
-			Icon:     "🐳",
 			Category: "template",
 			TitleCN:  "Docker 宿主机无损兼容防火墙 (Docker-Safe Host)",
 			TitleEN:  "Docker-Compatible Host Input Firewall",
@@ -162,7 +153,6 @@ func AllWizards() []WizardSpec {
 		},
 		{
 			ID:       WizardTplWireGuard,
-			Icon:     "🔐",
 			Category: "template",
 			TitleCN:  "WireGuard VPN 服务端全套模板 (WireGuard Server)",
 			TitleEN:  "WireGuard VPN Server + NAT Forwarding",
@@ -177,7 +167,6 @@ func AllWizards() []WizardSpec {
 		},
 		{
 			ID:       WizardTplWorkstation,
-			Icon:     "💻",
 			Category: "template",
 			TitleCN:  "个人工作站隐身防护模板 (Stealth Workstation)",
 			TitleEN:  "Stealth Workstation / Laptop Firewall",
