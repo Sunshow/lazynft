@@ -1,5 +1,5 @@
 APP_NAME := lazynft
-VERSION  := 0.1.0
+VERSION  ?= 0.1.0
 LDFLAGS  := -s -w -X main.Version=$(VERSION)
 CMD_PKG  := ./cmd/lazynft
 

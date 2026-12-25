@@ -1,0 +1,104 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '发布标签（例如 v0.1.0）'
+        required: true
+        default: 'v0.1.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Test, Cross-Build & Publish Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+          cache: true
+
+      - name: Resolve release version
+        id: meta
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            TAG_NAME="${{ inputs.tag }}"
+          else
+            TAG_NAME="${GITHUB_REF_NAME}"
+          fi
+          CLEAN_VER="${TAG_NAME#v}"
+          echo "tag=${TAG_NAME}" >> "$GITHUB_OUTPUT"
+          echo "version=${CLEAN_VER}" >> "$GITHUB_OUTPUT"
+          echo "Resolved tag=${TAG_NAME}, version=${CLEAN_VER}"
+
+      - name: Run unit & race tests
+        run: go test -race ./...
+
+      - name: Cross-compile static binaries & package archives
+        env:
+          VER: ${{ steps.meta.outputs.version }}
+        run: |
+          make cross VERSION="${VER}"
+          mkdir -p release_assets
+
+          # Copy standalone static binaries for 1-line curl server deployment
+          cp dist/lazynft-* release_assets/
+
+          # Create standard tar.gz / zip archives containing binary + README + LICENSE
+          for target in linux-amd64 linux-arm64 darwin-arm64 darwin-amd64; do
+            stage_dir="stage_${target}"
+            mkdir -p "${stage_dir}"
+            cp "dist/lazynft-${target}" "${stage_dir}/lazynft"
+            chmod +x "${stage_dir}/lazynft"
+            cp README.md LICENSE "${stage_dir}/"
+            arch_name="lazynft_${VER}_${target//-/_}.tar.gz"
+            tar -czf "release_assets/${arch_name}" -C "${stage_dir}" lazynft README.md LICENSE
+            rm -rf "${stage_dir}"
+          done
+
+          for target in windows-amd64 windows-arm64; do
+            stage_dir="stage_${target}"
+            mkdir -p "${stage_dir}"
+            cp "dist/lazynft-${target}.exe" "${stage_dir}/lazynft.exe"
+            cp README.md LICENSE "${stage_dir}/"
+            arch_name="lazynft_${VER}_${target//-/_}.zip"
+            (cd "${stage_dir}" && zip -q "../release_assets/${arch_name}" lazynft.exe README.md LICENSE)
+            rm -rf "${stage_dir}"
+          done
+
+          (cd release_assets && sha256sum * > checksums.txt)
+          ls -lh release_assets/
+
+      - name: Write build summary
+        run: |
+          {
+            echo "### Release Artifacts (${{ steps.meta.outputs.tag }})"
+            echo '```text'
+            cat release_assets/checksums.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" release_assets/* --clobber
+          else
+            gh release create "${TAG}" release_assets/* \
+              --title "lazynft ${TAG}" \
+              --generate-notes
+          fi
