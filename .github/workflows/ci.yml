@@ -11,14 +11,14 @@ permissions:
 
 jobs:
   test-and-build:
-    name: Test & Cross-Compile
+    name: Test & Build Linux Targets
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v6
         with:
           go-version: 'stable'
           cache: true
@@ -29,5 +29,5 @@ jobs:
       - name: Run unit & TUI race tests
         run: go test -race -v ./...
 
-      - name: Verify 6-target static cross-compilation
+      - name: Verify Linux static builds (amd64, amd64_v3, arm64)
         run: make cross

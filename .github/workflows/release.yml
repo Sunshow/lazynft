@@ -7,25 +7,25 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: '发布标签（例如 v0.1.0）'
+        description: '发布标签（例如 v0.1.1）'
         required: true
-        default: 'v0.1.0'
+        default: 'v0.1.1'
 
 permissions:
   contents: write
 
 jobs:
   release:
-    name: Test, Cross-Build & Publish Release
+    name: Test, Build Linux Binaries & Publish Release
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v6
         with:
           go-version: 'stable'
           cache: true
@@ -46,7 +46,7 @@ jobs:
       - name: Run unit & race tests
         run: go test -race ./...
 
-      - name: Cross-compile static binaries & package archives
+      - name: Build Linux static binaries (amd64, amd64_v3, arm64) & package archives
         env:
           VER: ${{ steps.meta.outputs.version }}
         run: |
@@ -54,10 +54,10 @@ jobs:
           mkdir -p release_assets
 
           # Copy standalone static binaries for 1-line curl server deployment
-          cp dist/lazynft-* release_assets/
+          cp dist/lazynft-linux-* release_assets/
 
-          # Create standard tar.gz / zip archives containing binary + README + LICENSE
-          for target in linux-amd64 linux-arm64 darwin-arm64 darwin-amd64; do
+          # Create standard tar.gz archives containing binary + README + LICENSE
+          for target in linux-amd64 linux-amd64_v3 linux-arm64; do
             stage_dir="stage_${target}"
             mkdir -p "${stage_dir}"
             cp "dist/lazynft-${target}" "${stage_dir}/lazynft"
@@ -65,16 +65,6 @@ jobs:
             cp README.md LICENSE "${stage_dir}/"
             arch_name="lazynft_${VER}_${target//-/_}.tar.gz"
             tar -czf "release_assets/${arch_name}" -C "${stage_dir}" lazynft README.md LICENSE
-            rm -rf "${stage_dir}"
-          done
-
-          for target in windows-amd64 windows-arm64; do
-            stage_dir="stage_${target}"
-            mkdir -p "${stage_dir}"
-            cp "dist/lazynft-${target}.exe" "${stage_dir}/lazynft.exe"
-            cp README.md LICENSE "${stage_dir}/"
-            arch_name="lazynft_${VER}_${target//-/_}.zip"
-            (cd "${stage_dir}" && zip -q "../release_assets/${arch_name}" lazynft.exe README.md LICENSE)
             rm -rf "${stage_dir}"
           done
 

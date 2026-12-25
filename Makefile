@@ -13,13 +13,10 @@ test:
 
 cross:
 	@rm -rf dist && mkdir -p dist
-	CGO_ENABLED=0 GOOS=linux   GOARCH=amd64 go build -ldflags "$(LDFLAGS)" -o dist/$(APP_NAME)-linux-amd64       $(CMD_PKG)
-	CGO_ENABLED=0 GOOS=linux   GOARCH=arm64 go build -ldflags "$(LDFLAGS)" -o dist/$(APP_NAME)-linux-arm64       $(CMD_PKG)
-	CGO_ENABLED=0 GOOS=darwin  GOARCH=arm64 go build -ldflags "$(LDFLAGS)" -o dist/$(APP_NAME)-darwin-arm64      $(CMD_PKG)
-	CGO_ENABLED=0 GOOS=darwin  GOARCH=amd64 go build -ldflags "$(LDFLAGS)" -o dist/$(APP_NAME)-darwin-amd64      $(CMD_PKG)
-	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -ldflags "$(LDFLAGS)" -o dist/$(APP_NAME)-windows-amd64.exe $(CMD_PKG)
-	CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -ldflags "$(LDFLAGS)" -o dist/$(APP_NAME)-windows-arm64.exe $(CMD_PKG)
+	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOAMD64=v1 go build -ldflags "$(LDFLAGS)" -o dist/$(APP_NAME)-linux-amd64    $(CMD_PKG)
+	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOAMD64=v3 go build -ldflags "$(LDFLAGS)" -o dist/$(APP_NAME)-linux-amd64_v3 $(CMD_PKG)
+	CGO_ENABLED=0 GOOS=linux GOARCH=arm64            go build -ldflags "$(LDFLAGS)" -o dist/$(APP_NAME)-linux-arm64    $(CMD_PKG)
 	@ls -lh dist/
 
 clean:
-	rm -rf $(APP_NAME) $(APP_NAME).exe dist/
+	rm -rf $(APP_NAME) dist/

@@ -32,12 +32,19 @@
 
 ## 🚀 快速启动与安装
 
-### 方式一：直接下载预编译单文件（零依赖，Linux 服务器一行命令即用）
+### 方式一：直接下载预编译 Linux 静态单文件（零依赖，一行命令即用）
 
-前往 [GitHub Releases](https://github.com/Sunshow/lazynft/releases/latest) 下载对应系统的二进制，或在 Linux (x86_64) 服务器直接执行：
+前往 [GitHub Releases](https://github.com/Sunshow/lazynft/releases/latest) 下载对应架构（`linux-amd64`、`linux-amd64_v3`、`linux-arm64`），或在服务器上直接执行：
 
 ```bash
+# Linux x86_64 通用版 (amd64)
 sudo curl -fLo /usr/local/bin/lazynft https://github.com/Sunshow/lazynft/releases/latest/download/lazynft-linux-amd64 && sudo chmod +x /usr/local/bin/lazynft
+
+# 现代 CPU 高性能版 (x86-64-v3 / Haswell+ / Zen1+)
+sudo curl -fLo /usr/local/bin/lazynft https://github.com/Sunshow/lazynft/releases/latest/download/lazynft-linux-amd64_v3 && sudo chmod +x /usr/local/bin/lazynft
+
+# ARM64 服务器版
+sudo curl -fLo /usr/local/bin/lazynft https://github.com/Sunshow/lazynft/releases/latest/download/lazynft-linux-arm64 && sudo chmod +x /usr/local/bin/lazynft
 ```
 
 ### 方式二：通过 `go install` 一键安装（需 Go 1.24+）
@@ -46,13 +53,13 @@ sudo curl -fLo /usr/local/bin/lazynft https://github.com/Sunshow/lazynft/release
 go install github.com/sunshow/lazynft/cmd/lazynft@latest
 ```
 
-### 方式三：源码编译或交叉编译全平台
+### 方式三：源码编译
 
 ```bash
-# 编译当前平台二进制
+# 编译当前本机二进制
 make build
 
-# 一键交叉编译 Linux (amd64/arm64)、macOS (arm64/amd64)、Windows (amd64/arm64) 静态单文件
+# 一键交叉编译 Linux (amd64 / amd64_v3 / arm64) 静态单文件
 make cross
 ```
 
