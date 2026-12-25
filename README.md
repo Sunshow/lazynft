@@ -32,7 +32,13 @@
 
 ## 🚀 快速启动与安装
 
-### 直接运行本机二进制或交叉编译全平台
+### 通过 `go install` 一键安装（需 Go 1.22+）
+
+```bash
+go install github.com/sunshow/lazynft/cmd/lazynft@latest
+```
+
+### 源码编译或交叉编译全平台
 
 ```bash
 # 编译当前平台二进制
